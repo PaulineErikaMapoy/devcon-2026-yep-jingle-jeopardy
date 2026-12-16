@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parol Points</title>
+<meta name="claude:search" content="A DEVCON-branded Christmas quiz game for teams of six. Players call out a numbered parol tile, the facilitator clicks it, and a Filipino Christmas or DEVCON trivia question opens with a countdown timer. Opened tiles lock for the session, scores animate on a live scoreboard, and confetti marks correct answers. A team trivia board game show in purple and yellow.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="sky" aria-hidden="true"></div>
+
+<header id="top">
+  <img src="assets/img/devcon17-logotype-white.png" alt="DEVCON 17" id="logo">
+  <h1>Parol Points <span>DEVCON Christmas Showdown</span></h1>
+  <nav id="tools" hidden>
+    <button id="btnEnd" class="ghost">End game</button>
+    <button id="btnNew" class="ghost">New game</button>
+  </nav>
+</header>
+
+<!-- SETUP -->
+<main id="setup" class="screen">
+  <section class="intro">
+    <h2>Set up the teams</h2>
+    <p>Each team has 6 players. On their turn, a player calls a number and the facilitator clicks it. Every tile hides a Paskong Pinoy or DEVCON question, or a surprise. Once a tile is opened, it stays closed for the rest of the game.</p>
+    <div class="opts">
+      <label>Teams <select id="optTeams"><option>2</option><option>3</option><option selected>4</option></select></label>
+      <label>Tiles <select id="optTiles"><option>24</option><option selected>30</option><option>36</option></select></label>
+      <label>Timer <select id="optTimer"><option value="15">15 s</option><option value="20" selected>20 s</option><option value="30">30 s</option></select></label>
+    </div>
+  </section>
+  <div id="teamForms"></div>
+  <button id="btnStart" class="big">Start the game</button>
+</main>
+
+<!-- BOARD -->
+<main id="game" class="screen" hidden>
+  <div id="turn" aria-live="polite"></div>
+  <div id="board" role="grid"></div>
+  <aside id="scores"></aside>
+</main>
+
+<!-- END -->
+<main id="end" class="screen" hidden>
+  <h2 id="winTitle"></h2>
+  <ol id="podium"></ol>
+  <button id="btnAgain" class="big">Play again</button>
+</main>
+
+<!-- QUESTION -->
+<div id="modal" hidden>
+  <div id="card" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="qText">
+    <div class="meta">
+      <span id="qCat" class="chip"></span>
+      <span id="qNum"></span>
+      <span id="qPts" class="pts"></span>
+    </div>
+    <p id="qWho"></p>
+    <h2 id="qText"></h2>
+    <ol id="qChoices"></ol>
+    <div id="timerRow">
+      <svg viewBox="0 0 44 44" id="ring"><circle cx="22" cy="22" r="19" class="track"/><circle cx="22" cy="22" r="19" id="ringBar"/></svg>
+      <b id="timeLeft"></b>
+      <button id="btnTimer" class="ghost">Start timer</button>
+      <button id="btnReveal" class="ghost">Reveal answer</button>
+    </div>
+    <div id="actions"></div>
+    <p class="keys">Keys: 1–4 pick · Space timer · R reveal · C correct · W wrong</p>
+  </div>
+</div>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script src="js/questions.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
