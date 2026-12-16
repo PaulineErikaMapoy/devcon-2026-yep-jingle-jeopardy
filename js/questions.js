@@ -1,4 +1,4 @@
-// Parol Points — question bank
+// Jingle Jeopardy — question bank
 // Edit freely. Each question needs: cat ("pasko" or "devcon"), pts, q, choices (4), answer (index 0–3).
 // DEVCON facts come from devcon.ph (Our Story and Leadership pages).
 // Bonus tiles ("surprise") are mixed into the board automatically.

@@ -1,8 +1,10 @@
-# Parol Points: DEVCON Christmas Showdown
+# DEVCON 2026 YEP Jingle Jeopardy
 
-A team trivia board game for DEVCON Christmas parties, built with the DEVCON 17 brand (purple `#4725BA`, yellow `#E8CA04`, Montserrat ExtraBold + Lexend).
+A team trivia board game for the DEVCON 2026 Year-End Party, built with the DEVCON 17 brand (purple `#4725BA`, yellow `#E8CA04`, Montserrat ExtraBold + Lexend).
 
-No install, no build, no server. Open `index.html` in a browser (or use VS Code's **Live Server**) and put it on the projector.
+**Play it:** https://francinejace.github.io/devcon-2026-yep-jingle-jeopardy/
+
+No install, no build, no server. Open the link above, or open `index.html` in a browser (or use VS Code's **Live Server**) and put it on the projector.
 
 ## How to play
 
