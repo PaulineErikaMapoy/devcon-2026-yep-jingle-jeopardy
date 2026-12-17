@@ -8,15 +8,16 @@ No install, no build, no server. Open the link above, or open `index.html` in a 
 
 ## How to play
 
-1. **How many teams:** pick 2, 3 or 4 teams (plus the number of tiles and the timer length), then click **Next**.
-2. **Name the teams:** type in the team names. Player names are optional and show on the turn banner.
-3. **Pick a parol:** the banner shows whose turn it is (team and player). The player calls a number and the facilitator clicks that tile.
-4. **Answer:** a question opens (Paskong Pinoy or DEVCON). The facilitator clicks the choice the team gives, then **Reveal answer**. The game judges it automatically.
-5. **Steal:** if the answer is wrong, the correct answer stays hidden. Choose a team to steal, click their answer, and reveal again. Or pick **No steal** to show the answer.
-6. **Surprises:** some tiles are bonuses: *Pamasko!* (+100), *Aguinaldo!* (+200), or *Monito-monita swap!* (take 100 from another team).
-7. Turns rotate team by team, and each team cycles through its 6 players. The game ends when every tile is opened, or with **End game**.
+1. **How many teams:** the main screen asks for 2, 3 or 4 groups (plus the number of cards and the timer length). Click **Next**.
+2. **Name the groups:** type in each group's name and click **Start the game**.
+3. **Get the floor:** there are no turns. The first group to get the floor (raised hand, buzzer, whatever you like) wins the chance to pick. The facilitator taps that group in the **Who has the floor?** bar. Cards stay locked until a group has the floor.
+4. **Pick a card:** the group calls a number and the facilitator clicks it. A question opens (Paskong Pinoy or DEVCON).
+5. **Answer and reveal:** the facilitator clicks the group's answer, then **Reveal answer**. The game judges it and updates the score immediately.
+6. **Wrong answer:** the correct answer stays hidden. Another group that hasn't tried yet can grab the floor and answer. Or pick **No one, show the answer**.
+7. **Surprises:** some cards are bonuses for the group with the floor: *Pamasko!* (+100), *Aguinaldo!* (+200), or *Monito-monita swap!* (take 100 from another group).
+8. **Back to the board** clears the floor for the next round. The game ends when every card is opened, or with **End game**.
 
-**Opened tiles lock for the session.** A tile can't be reopened, and a question can't be closed without a result. Use the ±100 buttons on the scoreboard to fix any scoring mistakes.
+**Opened cards lock for the session.** A card can't be reopened, and a question can't be closed without a result. Use the ±100 buttons on the scoreboard to fix any scoring mistakes.
 
 The game saves to the browser's localStorage, so a refresh won't lose the board. **New game** starts over.
 

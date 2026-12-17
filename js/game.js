@@ -28,8 +28,7 @@ function renderSetup() {
   $("nTeams").textContent = d.teams;
   $("teamForms").innerHTML = Array.from({ length: d.teams }, (_, t) => `
     <div class="tf" style="--c:${COLORS[t]};--i:${t}">
-      <label>Team name<input class="tn" id="t${t}-name" data-t="${t}" value="${esc(d.names[t])}"></label>
-      <ol>${d.players[t].map((p, i) => `<li><input id="t${t}-p${i}" data-t="${t}" data-p="${i}" aria-label="Team ${t + 1} player ${i + 1}" value="${esc(p)}"></li>`).join("")}</ol>
+      <label>Group ${t + 1}<input class="tn" id="t${t}-name" data-t="${t}" value="${esc(d.names[t])}"></label>
     </div>`).join("");
 }
 
@@ -47,22 +46,23 @@ function startGame() {
   const d = S.setup;
   S.teams = Array.from({ length: d.teams }, (_, t) => ({
     name: d.names[t].trim() || NAMES[t], color: COLORS[t],
-    players: d.players[t].map((p, i) => p.trim() || "Player " + (i + 1)),
-    score: 0, next: 0,
+    score: 0,
   }));
   S.board = buildBoard(+d.tiles);
-  S.turn = 0; S.phase = "game";
+  S.floor = null; S.phase = "game";
   save(); show();
 }
 
 /* ---------- board ---------- */
 function renderTurn() {
-  const t = S.teams[S.turn];
-  $("turn").style.setProperty("--c", t.color);
-  $("turn").innerHTML = `<span class="dot">${S.turn + 1}</span>
-    <b><em>${esc(t.name)}</em> · ${esc(t.players[t.next])}, pick a parol!</b>
-    <small>Player ${t.next + 1} of 6</small>`;
-  // restart slide animation
+  const f = S.floor != null ? S.teams[S.floor] : null;
+  $("turn").style.setProperty("--c", f ? f.color : "#E8CA04");
+  $("turn").classList.toggle("open", !f);
+  $("turn").innerHTML = (f
+    ? `<b><em>${esc(f.name)}</em> has the floor. Pick a parol!</b>`
+    : `<b>Who has the floor? First hand up picks a parol!</b>`) +
+    `<span class="fl">${S.teams.map((t, i) => `<button class="tm${i === S.floor ? " on" : ""}" style="--c:${t.color}" data-floor="${i}" aria-pressed="${i === S.floor}">${esc(t.name)}</button>`).join("")}</span>`;
+  $("board").classList.toggle("locked", !f);
   $("turn").style.animation = "none"; void $("turn").offsetWidth; $("turn").style.animation = "";
 }
 
@@ -81,10 +81,9 @@ function renderBoard() {
 function renderScores(bumpIdx = -1) {
   const left = S.board.filter(b => !b.done).length;
   $("scores").innerHTML = S.teams.map((t, i) => `
-    <div class="sc${i === S.turn ? " on" : ""}" style="--c:${t.color}">
+    <div class="sc${i === S.floor ? " on" : ""}" style="--c:${t.color}">
       <h3>${esc(t.name)}</h3>
       <span class="n${i === bumpIdx ? " bump" : ""}" data-n="${i}">${t.score}</span>
-      <div class="pl">${t.players.map((_, p) => `<i class="${p === t.next ? "cur" : ""}"></i>`).join("")}</div>
       <div class="adj"><button class="ghost" data-adj="${i}" data-v="-100" aria-label="Minus 100 for ${esc(t.name)}">−100</button><button class="ghost" data-adj="${i}" data-v="100" aria-label="Plus 100 for ${esc(t.name)}">+100</button></div>
     </div>`).join("") + `<p class="left">${left} of ${S.board.length} parols left</p>`;
 }
@@ -101,15 +100,16 @@ function countUp(i, from, to) {
 function openTile(i) {
   const b = S.board[i];
   if (!b || b.done || ui.tile != null) return; // opened tiles never reopen this session
+  if (S.floor == null) { const t = $("turn"); t.classList.remove("nudge"); void t.offsetWidth; t.classList.add("nudge"); return; }
   b.done = true; save(); // lock immediately
-  ui = { tile: i, sel: null, out: [], stealer: null, verdict: null, revealed: false, stage: b.kind === "s" ? "surprise" : "ask", t: S.setup.timer, timer: null };
+  ui = { tile: i, team: S.floor, tried: [], sel: null, out: [], stealer: null, verdict: null, revealed: false, stage: b.kind === "s" ? "surprise" : "ask", t: S.setup.timer, timer: null };
   const btn = document.querySelector(`.tile[data-i="${i}"]`);
   if (btn) { btn.classList.add("done"); btn.setAttribute("aria-disabled", "true"); }
   setTimeout(renderModal, reduce ? 0 : 350);
 }
 
 function renderModal() {
-  const b = S.board[ui.tile], team = S.teams[S.turn];
+  const b = S.board[ui.tile], team = S.teams[ui.team];
   $("modal").hidden = false;
   $("card").style.setProperty("--c", team.color);
   $("qNum").textContent = "Parol " + b.n;
@@ -139,11 +139,11 @@ function renderModal() {
 }
 
 function paintWho() {
-  const team = S.teams[S.turn], st = ui.stealer != null ? S.teams[ui.stealer] : null;
+  const team = S.teams[ui.team], st = ui.stealer != null ? S.teams[ui.stealer] : null;
   $("card").style.setProperty("--c", (st || team).color);
   $("qWho").innerHTML = st
-    ? `Steal attempt by <em>${esc(st.name)}</em>`
-    : `For <em>${esc(team.name)}</em> · ${esc(team.players[team.next])}`;
+    ? `<em>${esc(st.name)}</em> grabbed the floor`
+    : `<em>${esc(team.name)}</em> has the floor`;
 }
 
 const picking = () => ui.stage === "ask" || ui.stage === "steal";
@@ -189,23 +189,23 @@ function toggleTimer() {
 function stopTimer() { if (ui.timer) clearInterval(ui.timer); ui.timer = null; }
 
 function renderActions() {
-  const b = S.board[ui.tile], others = S.teams.map((t, i) => ({ t, i })).filter(x => x.i !== S.turn);
+  const b = S.board[ui.tile], others = S.teams.map((t, i) => ({ t, i })).filter(x => x.i !== ui.team && !(ui.tried || []).includes(x.i));
   const v = ui.verdict ? `<p class="verdict ${ui.verdict.yes ? "vy" : "vn"}">${esc(ui.verdict.text)}</p>` : "";
   let h = "";
   if (ui.stage === "ask" || ui.stage === "steal") {
-    const who = S.teams[ui.stage === "steal" ? ui.stealer : S.turn];
+    const who = S.teams[ui.stage === "steal" ? ui.stealer : ui.team];
     h = v + `<button class="rv" data-a="reveal" ${ui.sel == null ? "disabled" : ""}>Reveal answer</button>` +
       `<span>${ui.sel == null ? `Click the answer ${esc(who.name)} gives` : `Locked in: ${"ABCD"[ui.sel]}`}</span>`;
   } else if (ui.stage === "pickStealer") {
-    h = v + `<p>Steal! Which team wants to try?</p>` +
+    h = v + `<p>Who grabs the floor next?</p>` +
       others.map(x => `<button class="tm" style="--c:${x.t.color}" data-a="stealer" data-t="${x.i}">${esc(x.t.name)}</button>`).join("") +
-      `<button class="ghost" data-a="nosteal">No steal, show the answer</button>`;
+      `<button class="ghost" data-a="nosteal">No one, show the answer</button>`;
   } else if (ui.stage === "surprise") {
     h = b.s.type === "swipe"
       ? `<p>Take ${b.s.pts} from:</p>` + others.map(x => `<button class="tm" style="--c:${x.t.color}" data-a="swipe" data-t="${x.i}">${esc(x.t.name)}</button>`).join("")
       : `<button class="ok" data-a="collect">Collect +${b.s.pts}</button>`;
   } else if (ui.stage === "done") {
-    h = v + `<button data-a="next">Next turn</button>`;
+    h = v + `<button data-a="next">Back to the board</button>`;
   }
   $("actions").innerHTML = h;
 }
@@ -219,7 +219,7 @@ function award(team, pts) {
 function shake() { const c = $("card"); c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake"); }
 
 function act(a, t) {
-  const b = S.board[ui.tile], cur = S.turn;
+  const b = S.board[ui.tile], cur = ui.team;
   let anim = [];
   if (a === "reveal") {
     if (ui.sel == null || !picking()) return;
@@ -231,8 +231,10 @@ function act(a, t) {
       beepWin(); burst(ui.stage === "steal" ? 120 : 160); ui.stage = "done";
     } else {
       ui.out.push(ui.sel); ui.sel = null; beep(160, .35, "square"); shake();
-      if (ui.stage === "ask" && S.teams.length > 1) {
-        ui.verdict = { yes: false, text: "Wrong!" }; ui.stage = "pickStealer";
+      ui.tried = [...(ui.tried || []), team];
+      const left = S.teams.some((_, i) => i !== ui.team && !ui.tried.includes(i));
+      if (left && ui.out.length < 3) {
+        ui.verdict = { yes: false, text: `Wrong! No points for ${S.teams[team].name}` }; ui.stage = "pickStealer";
       } else {
         ui.revealed = true; ui.stage = "done";
         ui.verdict = { yes: false, text: `Wrong! The answer is ${"ABCD"[q.answer]}: ${q.choices[q.answer]}` };
@@ -259,9 +261,7 @@ function act(a, t) {
 function closeModal() {
   stopTimer();
   $("modal").hidden = true;
-  const t = S.teams[S.turn];
-  t.next = (t.next + 1) % 6;
-  S.turn = (S.turn + 1) % S.teams.length;
+  S.floor = null;
   ui.tile = null; save();
   if (S.board.every(b => b.done)) return endGame();
   renderBoard(); renderScores(); renderTurn();
@@ -343,7 +343,7 @@ document.addEventListener("input", e => {
   const el = e.target, d = S.setup;
   if (el.dataset.t == null) return;
   const t = +el.dataset.t;
-  if (el.dataset.p != null) d.players[t][+el.dataset.p] = el.value; else d.names[t] = el.value;
+  d.names[t] = el.value;
   save();
 });
 $("teamCount").onclick = e => { const b = e.target.closest(".count"); if (!b) return; S.setup.teams = +b.dataset.n; save(); renderSetup(); };
@@ -355,6 +355,10 @@ $("btnStart").onclick = startGame;
 $("btnEnd").onclick = () => { if ($("btnEnd").dataset.sure) { delete $("btnEnd").dataset.sure; endGame(); } else { $("btnEnd").dataset.sure = 1; $("btnEnd").textContent = "Click again to end"; setTimeout(() => { delete $("btnEnd").dataset.sure; $("btnEnd").textContent = "End game"; }, 3000); } };
 $("btnNew").onclick = () => { if ($("btnNew").dataset.sure) { delete $("btnNew").dataset.sure; $("btnNew").textContent = "New game"; S.phase = "setup"; S.setup.step = 1; save(); show(); } else { $("btnNew").dataset.sure = 1; $("btnNew").textContent = "Click again for new game"; setTimeout(() => { delete $("btnNew").dataset.sure; $("btnNew").textContent = "New game"; }, 3000); } };
 $("btnAgain").onclick = () => { S.phase = "setup"; S.setup.step = 1; save(); show(); };
+$("turn").onclick = e => {
+  const b = e.target.closest("[data-floor]"); if (!b || ui.tile != null) return;
+  const i = +b.dataset.floor; S.floor = S.floor === i ? null : i; save(); renderTurn(); renderScores();
+};
 $("board").onclick = e => { const b = e.target.closest(".tile"); if (b) openTile(+b.dataset.i); };
 $("scores").onclick = e => {
   const b = e.target.closest("[data-adj]"); if (!b) return;

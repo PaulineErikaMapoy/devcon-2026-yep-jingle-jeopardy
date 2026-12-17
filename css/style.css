@@ -56,6 +56,7 @@ select,input{font-size:16px;min-height:44px;border-radius:12px;border:2px solid 
 #teamForms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;margin-bottom:28px}
 .tf{background:var(--p2);border-radius:20px;padding:18px;border-top:6px solid var(--c);animation:pop .5s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--i)*80ms)}
 .tf input{width:100%;margin-top:8px}
+.tf label{font-weight:600}
 .tf .tn{font:800 18px var(--hd);color:var(--c);border-color:var(--c)}
 .tf ol{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:6px}
 .tf li input{margin:0;min-height:40px}
@@ -66,7 +67,17 @@ select,input{font-size:16px;min-height:44px;border-radius:12px;border:2px solid 
 #turn .dot{width:44px;height:44px;border-radius:50%;background:var(--c);display:grid;place-items:center;color:var(--p3);font:800 20px var(--hd);flex:none;animation:pulse 1.6s ease-in-out infinite}
 #turn b{font:800 clamp(18px,2.2vw,28px)/1.1 var(--hd)}
 #turn b em{font-style:normal;color:var(--c)}
-#turn small{font-size:15px;opacity:.8}
+#turn{padding:10px 12px 10px 22px}
+#turn .fl{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+#turn .tm{background:transparent;color:var(--w);box-shadow:inset 0 0 0 2px var(--c)}
+#turn .tm:hover{background:color-mix(in srgb,var(--c) 25%,transparent)}
+#turn .tm.on{background:var(--c);color:var(--p3);animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
+#turn.open{box-shadow:0 0 0 3px var(--y);animation:slide .5s cubic-bezier(.2,1.3,.4,1),glow 1.4s ease-in-out infinite}
+#turn.nudge{animation:shake .45s}
+#board.locked .tile{cursor:not-allowed}
+#board.locked .tile:not(.done){filter:saturate(.55) brightness(.8)}
+#board.locked .tile:hover:not(.done){transform:none}
+@keyframes glow{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--y) 40%,transparent)}}
 @keyframes slide{from{transform:translateX(-40px);opacity:0}}
 @keyframes pulse{50%{box-shadow:0 0 0 10px transparent,0 0 0 0 var(--c)}0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 60%,transparent)}}
 
