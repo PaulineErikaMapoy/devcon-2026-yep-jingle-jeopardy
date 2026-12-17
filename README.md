@@ -46,3 +46,7 @@ assets/             DEVCON 17 logotype, star, rings, dots, fonts
 ```
 
 Animations respect the system's "reduce motion" setting.
+
+## Contributing
+
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): description`, for example `feat(board): add floor selector` or `fix(questions): correct simbang gabi answer`. Common types: `feat`, `fix`, `style`, `refactor`, `docs`, `chore`.
