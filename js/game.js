@@ -9,6 +9,7 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 let S; // game state, plain JSON
+let dealt = false; // deal animation plays once per game
 let ui = { tile: null, sel: null, out: [], stealer: null, verdict: null, revealed: false, stage: "ask", t: 0, timer: null };
 
 const blankSetup = () => ({
@@ -51,7 +52,7 @@ function startGame() {
     score: 0,
   }));
   S.board = buildBoard(+d.tiles);
-  S.floor = null; S.phase = "game";
+  S.floor = null; S.phase = "game"; dealt = false;
   save(); show();
 }
 
@@ -71,6 +72,7 @@ function renderTurn() {
 function renderBoard() {
   $("board").style.setProperty("--cols", 6);
   $("board").style.setProperty("--rows", Math.ceil(S.board.length / 6));
+  $("board").classList.toggle("dealt", dealt);
   $("board").innerHTML = S.board.map((b, i) => {
     const t = b.by != null ? S.teams[b.by] : null;
     const back = b.done ? (t ? `<span>${esc(t.name)}</span><strong>+${b.pts}</strong>` : `<strong>—</strong><span>No points</span>`) : "";
@@ -78,6 +80,7 @@ function renderBoard() {
       ${b.done ? 'aria-disabled="true"' : ""} aria-label="Parol ${b.n}${b.done ? ", already opened" : ""}">
       <span class="f"><span>${b.n}</span></span><span class="b">${back}</span></button>`;
   }).join("");
+  dealt = true;
 }
 
 function renderScores(bumpIdx = -1) {

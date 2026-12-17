@@ -88,14 +88,18 @@ select,input{font-size:16px;min-height:44px;border-radius:12px;border:2px solid 
 .tile{position:relative;border-radius:18px;border:0;padding:0;background:transparent;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.4,.5,1);animation:deal .6s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc(var(--i)*35ms)}
 .tile:hover:not(.done){transform:translateY(-6px) scale(1.04)}
 .tile:hover:not(.done) .f{box-shadow:0 0 0 3px var(--y),0 14px 30px -8px rgba(0,0,0,.5)}
-.tile .f,.tile .b{position:absolute;inset:0;border-radius:inherit;display:grid;place-items:center;backface-visibility:hidden;overflow:hidden}
+.tile .f,.tile .b{position:absolute;inset:0;border-radius:inherit;display:grid;place-items:center;-webkit-backface-visibility:hidden;backface-visibility:hidden;overflow:hidden;transition:visibility 0s linear .3s}
 .tile .f{background:var(--p2);box-shadow:inset 0 -6px 0 rgba(0,0,0,.18);color:var(--w)}
-.tile .f::before{content:"";position:absolute;height:78%;aspect-ratio:1;background:url(../assets/img/star.png) center/contain no-repeat;opacity:.9;animation:sway 3s ease-in-out infinite;animation-delay:calc(var(--i)*-170ms)}
-.tile .f span{position:relative;font:800 clamp(18px,2.6vw,36px)/1 var(--hd);color:var(--p3);text-shadow:0 1px 0 rgba(255,255,255,.4)}
-.tile .b{transform:rotateY(180deg);background:var(--c,#5b4a99);color:var(--p3);flex-direction:column;font:800 clamp(12px,1.2vw,15px)/1.2 var(--hd);text-align:center;padding:6px}
+.tile .f::before{content:"";grid-area:1/1;height:78%;aspect-ratio:1;background:url(../assets/img/star.png) center/contain no-repeat;opacity:.9;animation:sway 3s ease-in-out infinite;animation-delay:calc(var(--i)*-170ms)}
+.tile .f span{grid-area:1/1;position:relative;display:block;text-align:center;font:800 clamp(18px,2.6vw,36px)/1 var(--hd);font-variant-numeric:tabular-nums;letter-spacing:-.02em;padding-top:.06em;color:var(--p3);text-shadow:0 1px 0 rgba(255,255,255,.4)}
+.tile .b{transform:rotateY(180deg);visibility:hidden;display:flex;align-items:center;justify-content:center;gap:4px;background:var(--c,#5b4a99);color:var(--p3);flex-direction:column;font:800 clamp(12px,1.2vw,15px)/1.2 var(--hd);text-align:center;padding:6px}
 .tile .b strong{font-size:clamp(16px,2vw,26px);display:block}
 .tile.done{cursor:not-allowed}
+#board.dealt .tile{animation:none}
 .tile.done,.tile.done:hover{transform:rotateY(180deg)}
+/* swap faces at the midpoint of the flip, so no browser ever shows a mirrored face */
+.tile.done .f{visibility:hidden}
+.tile.done .b{visibility:visible}
 .tile.miss .b{background:rgba(0,0,0,.25);color:rgba(255,255,255,.6)}
 @keyframes deal{from{transform:translateY(-60px) rotateX(70deg) scale(.6);opacity:0}}
 @keyframes sway{50%{transform:rotate(8deg) scale(1.05)}}
