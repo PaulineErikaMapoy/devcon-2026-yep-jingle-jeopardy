@@ -8,40 +8,37 @@ No install, no build, no server. Open the link above, or open `index.html` in a 
 
 ## How to play
 
-1. **How many teams:** type the number of groups (2 to 8) on the main screen, and set the number of cards and the timer length. Click **Next** or press Enter.
-2. **Name the groups:** type in each group's name and click **Start the game**.
-3. **Get the floor:** there are no turns. The first group to get the floor (raised hand, buzzer, whatever you like) wins the chance to pick. The facilitator taps that group in the **Who has the floor?** bar. Cards stay locked until a group has the floor.
-4. **Pick a card:** the group calls a number and the facilitator clicks it. A question opens (Paskong Pinoy or DEVCON).
-5. **Answer and reveal:** the facilitator clicks the group's answer, then **Reveal answer**. The game judges it and updates the score immediately.
-6. **Wrong answer:** the correct answer stays hidden. Another group that hasn't tried yet can grab the floor and answer. Or pick **No one, show the answer**.
-7. **Surprises:** some cards are bonuses for the group with the floor: *Pamasko!* (+100), *Aguinaldo!* (+200), or *Monito-monita swap!* (take 100 from another group).
-8. **Back to the board** clears the floor for the next round. The game ends when every card is opened, or with **End game**.
+The board has four categories (**Music**, **Movies**, **General Trivia**, **Christmas Trivia**), each with cards worth **5, 10, 30, and 50** points. 5 is the easiest and 50 is the hardest. Two teams play.
 
-**Opened cards lock for the session.** A card can't be reopened, and a question can't be closed without a result. Use the ±100 buttons on the scoreboard to fix any scoring mistakes.
+1. **Set up the teams (optional):** click **+ Add members** on the scoreboard to type who is on each team, one name per line. You can rename Team A and Team B there too.
+2. **Pick a card:** a team calls a category and points, and the facilitator clicks that card. The question pops up.
+3. **Show answer:** after the teams answer out loud, click **Show answer**.
+4. **Who got it right?** Click **Team A**, **Team B**, or **No one**. The score adds up by itself.
+5. **Back to the board** is always at the top of the question. Going back before showing the answer leaves the card unplayed.
+6. The winner shows when all 16 cards are played, or any time with **Show winner**. It works out who is ahead and by how much. You can still go back to the board from there.
 
-The game saves to the browser's localStorage, so a refresh won't lose the board. **New game** starts over.
+**Gave points to the wrong team?** Click the played card again and pick the right team. The points move over.
+
+The game saves to the browser's localStorage, so a refresh won't lose the board. **New game** clears the scores and keeps the team names and members.
 
 ### Facilitator keys (while a question is open)
 
 | Key | Action |
 | --- | --- |
-| 1–4 | Pick the answer the team gave |
-| Enter | Reveal and judge |
-| Space | Start / pause timer |
+| Enter | Show answer |
+| Esc | Back to the board |
 
 ## Editing questions
 
-All questions are in [`js/questions.js`](js/questions.js). Each one has a category (`pasko` or `devcon`), points (100/200/300), the question, four choices, and the index of the right answer. Every game draws a random half-and-half mix plus the surprise tiles.
-
-DEVCON facts come from devcon.ph (Our Story and Leadership).
+All questions are in [`js/questions.js`](js/questions.js), grouped by category. Each one has its points (`pts`), the question (`q`), and the answer (`a`). Every game uses the same 16 questions, so change them there if you want a fresh round.
 
 ## Project structure
 
 ```
-index.html          screens: setup, board, question card, winner
+index.html          screens: board, question card, teams, winner
 css/style.css       DEVCON 17 styling and animations
-js/questions.js     question bank + surprise tiles
-js/game.js          game logic, scoring, timer, confetti, sounds
+js/questions.js     categories, questions, and answers
+js/game.js          game logic, scoring, confetti, sounds
 assets/             DEVCON 17 logotype, star, rings, dots, fonts
 ```
 

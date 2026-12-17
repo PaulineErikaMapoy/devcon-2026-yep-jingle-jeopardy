@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DEVCON 2026 YEP Jingle Jeopardy</title>
-<meta name="claude:search" content="A DEVCON-branded Christmas quiz game for teams of six. Players call out a numbered parol tile, the facilitator clicks it, and a Filipino Christmas or DEVCON trivia question opens with a countdown timer. The facilitator clicks the answer the team gave and reveals it, and the game judges it right or wrong, with a chance for another team to steal. Opened tiles lock for the session, scores animate on a live scoreboard, and confetti marks correct answers. A team trivia board game show in purple and yellow.">
+<meta name="claude:search" content="A DEVCON-branded Christmas quiz game for two teams. The board has four categories (Music, Movies, General Trivia, Christmas Trivia) with cards worth 5, 10, 30 and 50 points. The facilitator clicks a card to open its question, shows the answer, then picks Team A or Team B, and the scoreboard adds up the points. A team trivia board game show in purple and yellow.">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -13,72 +13,52 @@
 <header id="top">
   <img src="assets/img/devcon17-logotype-white.png" alt="DEVCON 17" id="logo">
   <h1>Jingle Jeopardy <span>DEVCON 2026 YEP</span></h1>
-  <nav id="tools" hidden>
-    <button id="btnEnd" class="ghost">End game</button>
+  <nav id="tools">
     <button id="btnNew" class="ghost">New game</button>
+    <button id="btnEnd">Show winner</button>
   </nav>
 </header>
 
-<!-- SETUP -->
-<main id="setup" class="screen">
-  <form id="step1" class="step" novalidate>
-    <h2>How many teams are playing?</h2>
-    <p>There are no turns. Each round, the first group to get the floor (raised hand, buzzer, loudest cheer) picks a parol card. Every card hides a Paskong Pinoy or DEVCON question, or a surprise. Once a card is opened, it stays closed for the rest of the game.</p>
-    <label id="countBox" for="optTeams">
-      <span>Number of teams</span>
-      <input id="optTeams" type="number" inputmode="numeric" min="2" max="8" step="1" value="4" required>
-    </label>
-    <p id="countErr" class="err" hidden>Enter a number from 2 to 8.</p>
-    <div class="opts">
-      <label>Tiles <select id="optTiles"><option>24</option><option selected>30</option><option>36</option></select></label>
-      <label>Timer <select id="optTimer"><option value="15">15 s</option><option value="20" selected>20 s</option><option value="30">30 s</option></select></label>
-    </div>
-    <button id="btnNext" class="big" type="submit">Next: name the groups</button>
-  </form>
-  <section id="step2" class="step" hidden>
-    <h2>Name your <span id="nTeams"></span> groups</h2>
-    <div id="teamForms"></div>
-    <div class="row">
-      <button id="btnBack" class="ghost">Back</button>
-      <button id="btnStart" class="big">Start the game</button>
-    </div>
-  </section>
-</main>
-
 <!-- BOARD -->
-<main id="game" class="screen" hidden>
-  <div id="turn" aria-live="polite"></div>
-  <div id="board" role="grid"></div>
-  <aside id="scores"></aside>
+<main id="game">
+  <section id="scores" aria-label="Scores"></section>
+  <div id="board"></div>
 </main>
 
 <!-- END -->
-<main id="end" class="screen" hidden>
+<main id="end" hidden>
   <h2 id="winTitle"></h2>
+  <p id="winBy"></p>
   <ol id="podium"></ol>
-  <button id="btnAgain" class="big">Play again</button>
+  <div class="row">
+    <button id="btnBoard" class="ghost">← Back to the board</button>
+    <button id="btnAgain" class="big">New game</button>
+  </div>
 </main>
 
 <!-- QUESTION -->
 <div id="modal" hidden>
   <div id="card" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="qText">
     <div class="meta">
+      <button id="btnBack" class="ghost">← Back to the board</button>
       <span id="qCat" class="chip"></span>
-      <span id="qNum"></span>
       <span id="qPts" class="pts"></span>
     </div>
-    <p id="qWho"></p>
     <h2 id="qText"></h2>
-    <ol id="qChoices"></ol>
-    <div id="timerRow">
-      <svg viewBox="0 0 44 44" id="ring"><circle cx="22" cy="22" r="19" class="track"/><circle cx="22" cy="22" r="19" id="ringBar"/></svg>
-      <b id="timeLeft"></b>
-      <button id="btnTimer" class="ghost">Start timer</button>
-    </div>
+    <div id="answer" aria-live="polite"></div>
     <div id="actions"></div>
-    <p class="keys">Keys: 1–4 pick the answer · Enter reveal · Space timer</p>
   </div>
 </div>
+
+<!-- TEAM NAMES AND MEMBERS -->
+<dialog id="teams" aria-labelledby="teamsTitle">
+  <form method="dialog">
+    <button class="ghost">← Back to the board</button>
+    <h2 id="teamsTitle">Who's on each team?</h2>
+    <div id="teamForms"></div>
+    <button class="big">Save teams</button>
+  </form>
+</dialog>
 
 <canvas id="fx" aria-hidden="true"></canvas>
 
