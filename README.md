@@ -8,12 +8,13 @@ No install, no build, no server. Open the link above, or open `index.html` in a 
 
 ## How to play
 
-1. **Set up:** pick 2–4 teams, 24/30/36 tiles, and a 15/20/30-second timer. Type in team names and 6 player names per team.
-2. **Pick a parol:** the banner shows whose turn it is (team and player). The player calls a number and the facilitator clicks that tile.
-3. **Answer:** a question opens (Paskong Pinoy or DEVCON). Start the timer, reveal the answer, then mark **Correct** or **Wrong**.
-4. **Steal:** if the answer is wrong, another team can steal the points.
-5. **Surprises:** some tiles are bonuses: *Pamasko!* (+100), *Aguinaldo!* (+200), or *Monito-monita swap!* (take 100 from another team).
-6. Turns rotate team by team, and each team cycles through its 6 players. The game ends when every tile is opened, or with **End game**.
+1. **How many teams:** pick 2, 3 or 4 teams (plus the number of tiles and the timer length), then click **Next**.
+2. **Name the teams:** type in the team names. Player names are optional and show on the turn banner.
+3. **Pick a parol:** the banner shows whose turn it is (team and player). The player calls a number and the facilitator clicks that tile.
+4. **Answer:** a question opens (Paskong Pinoy or DEVCON). The facilitator clicks the choice the team gives, then **Reveal answer**. The game judges it automatically.
+5. **Steal:** if the answer is wrong, the correct answer stays hidden. Choose a team to steal, click their answer, and reveal again. Or pick **No steal** to show the answer.
+6. **Surprises:** some tiles are bonuses: *Pamasko!* (+100), *Aguinaldo!* (+200), or *Monito-monita swap!* (take 100 from another team).
+7. Turns rotate team by team, and each team cycles through its 6 players. The game ends when every tile is opened, or with **End game**.
 
 **Opened tiles lock for the session.** A tile can't be reopened, and a question can't be closed without a result. Use the ±100 buttons on the scoreboard to fix any scoring mistakes.
 
@@ -23,11 +24,9 @@ The game saves to the browser's localStorage, so a refresh won't lose the board.
 
 | Key | Action |
 | --- | --- |
-| 1–4 | Highlight a choice |
+| 1–4 | Pick the answer the team gave |
+| Enter | Reveal and judge |
 | Space | Start / pause timer |
-| R | Reveal answer |
-| C | Correct |
-| W | Wrong |
 
 ## Editing questions
 

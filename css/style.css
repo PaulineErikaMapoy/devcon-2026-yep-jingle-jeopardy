@@ -40,11 +40,19 @@ button.big{font:800 20px var(--hd);min-height:60px;padding:0 40px}
 
 /* ---------- setup ---------- */
 #setup{padding:8px max(3vw,16px) 48px;max-width:1240px;margin:0 auto}
-.intro h2,#end h2{font:800 clamp(32px,4vw,52px)/1.05 var(--hd);margin:8px 0 12px}
-.intro p{max-width:68ch;margin:0 0 20px;font-size:17px}
+.step h2,#end h2{font:800 clamp(32px,4vw,52px)/1.05 var(--hd);margin:8px 0 12px}
+.step p{max-width:68ch;margin:0 0 20px;font-size:17px}
 .opts{display:flex;flex-wrap:wrap;gap:12px 24px;margin-bottom:24px}
 .opts label{display:flex;align-items:center;gap:10px;font-weight:600}
 select,input{font-size:16px;min-height:44px;border-radius:12px;border:2px solid rgba(255,255,255,.35);background:var(--p3);color:var(--w);padding:0 12px}
+#teamCount{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,24px);max-width:760px;margin:8px 0 28px}
+.count{height:auto;min-height:150px;border-radius:28px;background:var(--p2);color:var(--w);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:700 18px var(--bd);box-shadow:inset 0 -8px 0 rgba(0,0,0,.2);animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}
+.count:nth-child(2){animation-delay:.08s}.count:nth-child(3){animation-delay:.16s}
+.count b{font:800 clamp(56px,8vw,96px)/1 var(--hd);color:var(--y)}
+.count[aria-checked=true]{background:var(--y);color:var(--p3);transform:translateY(-4px) scale(1.04)}
+.count[aria-checked=true] b{color:var(--p3)}
+.step{animation:slide .45s cubic-bezier(.2,1.3,.4,1)}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
 #teamForms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;margin-bottom:28px}
 .tf{background:var(--p2);border-radius:20px;padding:18px;border-top:6px solid var(--c);animation:pop .5s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--i)*80ms)}
 .tf input{width:100%;margin-top:8px}
@@ -109,6 +117,13 @@ select,input{font-size:16px;min-height:44px;border-radius:12px;border:2px solid 
 #qChoices button.sel{box-shadow:0 0 0 3px var(--y)}
 #qChoices button.right{background:var(--ok);color:#06331c;animation:win .7s}
 #qChoices button.wrong{opacity:.4}
+#qChoices button.out{background:var(--red);color:#3d0606;opacity:.85;text-decoration:line-through;animation:shake .5s}
+#qChoices button.out b{background:#3d0606;color:var(--red)}
+#qChoices button:disabled{cursor:default;transform:none;box-shadow:none}
+#actions .rv{font:800 20px var(--hd);min-height:56px;padding:0 32px}
+#actions .rv:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.verdict{font:800 clamp(26px,3vw,38px)/1.1 var(--hd);margin:0;width:100%;animation:wobble .7s}
+.verdict.vy{color:var(--ok)}.verdict.vn{color:var(--red)}
 #timerRow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:22px 0 12px}
 #ring{width:52px;height:52px;transform:rotate(-90deg)}
 #ring circle{fill:none;stroke-width:5}

@@ -8,10 +8,10 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 let S; // game state, plain JSON
-let ui = { tile: null, sel: null, revealed: false, stage: "ask", t: 0, timer: null };
+let ui = { tile: null, sel: null, out: [], stealer: null, verdict: null, revealed: false, stage: "ask", t: 0, timer: null };
 
 const blankSetup = () => ({
-  teams: 4, tiles: 30, timer: 20,
+  step: 1, teams: 4, tiles: 30, timer: 20,
   names: NAMES.slice(),
   players: NAMES.map(() => [1, 2, 3, 4, 5, 6].map(n => "Player " + n)),
 });
@@ -21,7 +21,11 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e
 /* ---------- setup ---------- */
 function renderSetup() {
   const d = S.setup;
-  $("optTeams").value = d.teams; $("optTiles").value = d.tiles; $("optTimer").value = d.timer;
+  d.step = d.step === 2 ? 2 : 1;
+  $("step1").hidden = d.step !== 1; $("step2").hidden = d.step !== 2;
+  document.querySelectorAll(".count").forEach(b => b.setAttribute("aria-checked", +b.dataset.n === d.teams));
+  $("optTiles").value = d.tiles; $("optTimer").value = d.timer;
+  $("nTeams").textContent = d.teams;
   $("teamForms").innerHTML = Array.from({ length: d.teams }, (_, t) => `
     <div class="tf" style="--c:${COLORS[t]};--i:${t}">
       <label>Team name<input class="tn" id="t${t}-name" data-t="${t}" value="${esc(d.names[t])}"></label>
@@ -98,7 +102,7 @@ function openTile(i) {
   const b = S.board[i];
   if (!b || b.done || ui.tile != null) return; // opened tiles never reopen this session
   b.done = true; save(); // lock immediately
-  ui = { tile: i, sel: null, revealed: false, stage: b.kind === "s" ? "surprise" : "ask", t: S.setup.timer, timer: null };
+  ui = { tile: i, sel: null, out: [], stealer: null, verdict: null, revealed: false, stage: b.kind === "s" ? "surprise" : "ask", t: S.setup.timer, timer: null };
   const btn = document.querySelector(`.tile[data-i="${i}"]`);
   if (btn) { btn.classList.add("done"); btn.setAttribute("aria-disabled", "true"); }
   setTimeout(renderModal, reduce ? 0 : 350);
@@ -109,7 +113,7 @@ function renderModal() {
   $("modal").hidden = false;
   $("card").style.setProperty("--c", team.color);
   $("qNum").textContent = "Parol " + b.n;
-  $("qWho").innerHTML = `For <em>${esc(team.name)}</em> · ${esc(team.players[team.next])}`;
+  paintWho();
   const isQ = b.kind === "q";
   $("timerRow").hidden = !isQ;
   document.querySelector(".keys").hidden = !isQ;
@@ -134,14 +138,31 @@ function renderModal() {
   setTimeout(() => (isQ ? $("card") : document.querySelector("#actions button")).focus({ preventScroll: true }), 50);
 }
 
+function paintWho() {
+  const team = S.teams[S.turn], st = ui.stealer != null ? S.teams[ui.stealer] : null;
+  $("card").style.setProperty("--c", (st || team).color);
+  $("qWho").innerHTML = st
+    ? `Steal attempt by <em>${esc(st.name)}</em>`
+    : `For <em>${esc(team.name)}</em> · ${esc(team.players[team.next])}`;
+}
+
+const picking = () => ui.stage === "ask" || ui.stage === "steal";
+
 function paintChoices() {
   const q = S.board[ui.tile].q;
   document.querySelectorAll("#qChoices button").forEach(btn => {
-    const k = +btn.dataset.c;
-    btn.classList.toggle("sel", k === ui.sel);
+    const k = +btn.dataset.c, out = ui.out.includes(k);
+    btn.classList.toggle("sel", k === ui.sel && !ui.revealed);
+    btn.classList.toggle("out", out && !(ui.revealed && k === q.answer));
     btn.classList.toggle("right", ui.revealed && k === q.answer);
-    btn.classList.toggle("wrong", ui.revealed && k !== q.answer);
+    btn.classList.toggle("wrong", ui.revealed && k !== q.answer && !out);
+    btn.disabled = !picking() || out;
   });
+}
+
+function pick(k) {
+  if (!picking() || ui.out.includes(k)) return;
+  ui.sel = k; paintChoices(); renderActions();
 }
 
 function paintTimer() {
@@ -169,19 +190,22 @@ function stopTimer() { if (ui.timer) clearInterval(ui.timer); ui.timer = null; }
 
 function renderActions() {
   const b = S.board[ui.tile], others = S.teams.map((t, i) => ({ t, i })).filter(x => x.i !== S.turn);
+  const v = ui.verdict ? `<p class="verdict ${ui.verdict.yes ? "vy" : "vn"}">${esc(ui.verdict.text)}</p>` : "";
   let h = "";
-  if (ui.stage === "ask") {
-    h = `<button class="ok" data-a="correct">Correct</button><button class="no" data-a="wrong">Wrong</button>`;
-  } else if (ui.stage === "steal") {
-    h = `<p>Steal! Which team answered correctly?</p>` +
-      others.map(x => `<button class="tm" style="--c:${x.t.color}" data-a="steal" data-t="${x.i}">${esc(x.t.name)}</button>`).join("") +
-      `<button class="ghost" data-a="none">No one</button>`;
+  if (ui.stage === "ask" || ui.stage === "steal") {
+    const who = S.teams[ui.stage === "steal" ? ui.stealer : S.turn];
+    h = v + `<button class="rv" data-a="reveal" ${ui.sel == null ? "disabled" : ""}>Reveal answer</button>` +
+      `<span>${ui.sel == null ? `Click the answer ${esc(who.name)} gives` : `Locked in: ${"ABCD"[ui.sel]}`}</span>`;
+  } else if (ui.stage === "pickStealer") {
+    h = v + `<p>Steal! Which team wants to try?</p>` +
+      others.map(x => `<button class="tm" style="--c:${x.t.color}" data-a="stealer" data-t="${x.i}">${esc(x.t.name)}</button>`).join("") +
+      `<button class="ghost" data-a="nosteal">No steal, show the answer</button>`;
   } else if (ui.stage === "surprise") {
     h = b.s.type === "swipe"
       ? `<p>Take ${b.s.pts} from:</p>` + others.map(x => `<button class="tm" style="--c:${x.t.color}" data-a="swipe" data-t="${x.i}">${esc(x.t.name)}</button>`).join("")
       : `<button class="ok" data-a="collect">Collect +${b.s.pts}</button>`;
   } else if (ui.stage === "done") {
-    h = `<button data-a="next">Next turn</button>`;
+    h = v + `<button data-a="next">Next turn</button>`;
   }
   $("actions").innerHTML = h;
 }
@@ -192,21 +216,34 @@ function award(team, pts) {
   return () => countUp(team, from, t.score);
 }
 
+function shake() { const c = $("card"); c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake"); }
+
 function act(a, t) {
   const b = S.board[ui.tile], cur = S.turn;
   let anim = [];
-  if (a === "correct") {
-    stopTimer(); ui.revealed = true; paintChoices();
-    b.by = cur; b.pts = b.q.pts; anim.push(award(cur, b.q.pts));
-    beepWin(); burst(160); ui.stage = "done";
-  } else if (a === "wrong") {
-    stopTimer(); ui.revealed = true; paintChoices(); beep(160, .35, "square");
-    const c = $("card"); c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake");
-    ui.stage = S.teams.length > 1 ? "steal" : "done";
-  } else if (a === "steal") {
-    b.by = +t; b.pts = b.q.pts; anim.push(award(+t, b.q.pts)); beepWin(); burst(120); ui.stage = "done";
-  } else if (a === "none") {
-    ui.stage = "done";
+  if (a === "reveal") {
+    if (ui.sel == null || !picking()) return;
+    stopTimer();
+    const team = ui.stage === "steal" ? ui.stealer : cur, q = b.q;
+    if (ui.sel === q.answer) {
+      ui.revealed = true; b.by = team; b.pts = q.pts; anim.push(award(team, q.pts));
+      ui.verdict = { yes: true, text: `Correct! +${q.pts} for ${S.teams[team].name}` };
+      beepWin(); burst(ui.stage === "steal" ? 120 : 160); ui.stage = "done";
+    } else {
+      ui.out.push(ui.sel); ui.sel = null; beep(160, .35, "square"); shake();
+      if (ui.stage === "ask" && S.teams.length > 1) {
+        ui.verdict = { yes: false, text: "Wrong!" }; ui.stage = "pickStealer";
+      } else {
+        ui.revealed = true; ui.stage = "done";
+        ui.verdict = { yes: false, text: `Wrong! The answer is ${"ABCD"[q.answer]}: ${q.choices[q.answer]}` };
+      }
+    }
+    paintChoices();
+  } else if (a === "stealer") {
+    ui.stealer = +t; ui.stage = "steal"; ui.verdict = null; ui.t = S.setup.timer; paintWho(); paintTimer(); paintChoices();
+  } else if (a === "nosteal") {
+    const q = b.q; ui.revealed = true; ui.stage = "done";
+    ui.verdict = { yes: false, text: `The answer is ${"ABCD"[q.answer]}: ${q.choices[q.answer]}` }; paintChoices();
   } else if (a === "collect") {
     b.by = cur; b.pts = b.s.pts; anim.push(award(cur, b.s.pts)); beepWin(); burst(160); ui.stage = "done";
   } else if (a === "swipe") {
@@ -216,7 +253,7 @@ function act(a, t) {
     return closeModal();
   }
   save(); renderScores(); anim.forEach(f => f()); renderActions();
-  setTimeout(() => document.querySelector("#actions button")?.focus({ preventScroll: true }), 30);
+  setTimeout(() => (picking() ? $("card") : document.querySelector("#actions button") || $("card")).focus({ preventScroll: true }), 30);
 }
 
 function closeModal() {
@@ -309,32 +346,31 @@ document.addEventListener("input", e => {
   if (el.dataset.p != null) d.players[t][+el.dataset.p] = el.value; else d.names[t] = el.value;
   save();
 });
-$("optTeams").onchange = e => { S.setup.teams = +e.target.value; save(); renderSetup(); };
+$("teamCount").onclick = e => { const b = e.target.closest(".count"); if (!b) return; S.setup.teams = +b.dataset.n; save(); renderSetup(); };
+$("btnNext").onclick = () => { S.setup.step = 2; save(); renderSetup(); scrollTo(0, 0); setTimeout(() => $("t0-name")?.focus(), 50); };
+$("btnBack").onclick = () => { S.setup.step = 1; save(); renderSetup(); };
 $("optTiles").onchange = e => { S.setup.tiles = +e.target.value; save(); };
 $("optTimer").onchange = e => { S.setup.timer = +e.target.value; save(); };
 $("btnStart").onclick = startGame;
 $("btnEnd").onclick = () => { if ($("btnEnd").dataset.sure) { delete $("btnEnd").dataset.sure; endGame(); } else { $("btnEnd").dataset.sure = 1; $("btnEnd").textContent = "Click again to end"; setTimeout(() => { delete $("btnEnd").dataset.sure; $("btnEnd").textContent = "End game"; }, 3000); } };
-$("btnNew").onclick = () => { if ($("btnNew").dataset.sure) { delete $("btnNew").dataset.sure; $("btnNew").textContent = "New game"; S.phase = "setup"; save(); show(); } else { $("btnNew").dataset.sure = 1; $("btnNew").textContent = "Click again for new game"; setTimeout(() => { delete $("btnNew").dataset.sure; $("btnNew").textContent = "New game"; }, 3000); } };
-$("btnAgain").onclick = () => { S.phase = "setup"; save(); show(); };
+$("btnNew").onclick = () => { if ($("btnNew").dataset.sure) { delete $("btnNew").dataset.sure; $("btnNew").textContent = "New game"; S.phase = "setup"; S.setup.step = 1; save(); show(); } else { $("btnNew").dataset.sure = 1; $("btnNew").textContent = "Click again for new game"; setTimeout(() => { delete $("btnNew").dataset.sure; $("btnNew").textContent = "New game"; }, 3000); } };
+$("btnAgain").onclick = () => { S.phase = "setup"; S.setup.step = 1; save(); show(); };
 $("board").onclick = e => { const b = e.target.closest(".tile"); if (b) openTile(+b.dataset.i); };
 $("scores").onclick = e => {
   const b = e.target.closest("[data-adj]"); if (!b) return;
   const i = +b.dataset.adj, f = award(i, +b.dataset.v); save(); renderScores(i); f();
 };
-$("qChoices").onclick = e => { const b = e.target.closest("[data-c]"); if (b) { ui.sel = +b.dataset.c; paintChoices(); } };
+$("qChoices").onclick = e => { const b = e.target.closest("[data-c]"); if (b) pick(+b.dataset.c); };
 $("btnTimer").onclick = toggleTimer;
-$("btnReveal").onclick = () => { ui.revealed = true; paintChoices(); };
 $("actions").onclick = e => { const b = e.target.closest("[data-a]"); if (b) act(b.dataset.a, b.dataset.t); };
 document.addEventListener("keydown", e => {
   if ($("modal").hidden || e.target.matches("input,select")) return;
   const b = S.board[ui.tile];
   if (e.key === "Escape") e.preventDefault(); // a tile can't be dismissed without a result
   if (b.kind !== "q") return;
-  if (/^[1-4]$/.test(e.key)) { ui.sel = +e.key - 1; paintChoices(); }
-  else if (e.key === " " && e.target.tagName !== "BUTTON") { e.preventDefault(); toggleTimer(); }
-  else if (e.key.toLowerCase() === "r") { ui.revealed = true; paintChoices(); }
-  else if (e.key.toLowerCase() === "c" && ui.stage === "ask") act("correct");
-  else if (e.key.toLowerCase() === "w" && ui.stage === "ask") act("wrong");
+  if (/^[1-4]$/.test(e.key)) pick(+e.key - 1);
+  else if (e.key === " " && e.target.tagName !== "BUTTON") { e.preventDefault(); if (picking()) toggleTimer(); }
+  else if (e.key === "Enter" && e.target.tagName !== "BUTTON") { e.preventDefault(); act("reveal"); }
 });
 
 /* ---------- boot ---------- */

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DEVCON 2026 YEP Jingle Jeopardy</title>
-<meta name="claude:search" content="A DEVCON-branded Christmas quiz game for teams of six. Players call out a numbered parol tile, the facilitator clicks it, and a Filipino Christmas or DEVCON trivia question opens with a countdown timer. Opened tiles lock for the session, scores animate on a live scoreboard, and confetti marks correct answers. A team trivia board game show in purple and yellow.">
+<meta name="claude:search" content="A DEVCON-branded Christmas quiz game for teams of six. Players call out a numbered parol tile, the facilitator clicks it, and a Filipino Christmas or DEVCON trivia question opens with a countdown timer. The facilitator clicks the answer the team gave and reveals it, and the game judges it right or wrong, with a chance for another team to steal. Opened tiles lock for the session, scores animate on a live scoreboard, and confetti marks correct answers. A team trivia board game show in purple and yellow.">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -21,17 +21,29 @@
 
 <!-- SETUP -->
 <main id="setup" class="screen">
-  <section class="intro">
-    <h2>Set up the teams</h2>
+  <section id="step1" class="step">
+    <h2>How many teams are playing?</h2>
     <p>Each team has 6 players. On their turn, a player calls a number and the facilitator clicks it. Every tile hides a Paskong Pinoy or DEVCON question, or a surprise. Once a tile is opened, it stays closed for the rest of the game.</p>
+    <div id="teamCount" role="radiogroup" aria-label="Number of teams">
+      <button class="count" data-n="2" role="radio"><b>2</b>teams</button>
+      <button class="count" data-n="3" role="radio"><b>3</b>teams</button>
+      <button class="count" data-n="4" role="radio"><b>4</b>teams</button>
+    </div>
     <div class="opts">
-      <label>Teams <select id="optTeams"><option>2</option><option>3</option><option selected>4</option></select></label>
       <label>Tiles <select id="optTiles"><option>24</option><option selected>30</option><option>36</option></select></label>
       <label>Timer <select id="optTimer"><option value="15">15 s</option><option value="20" selected>20 s</option><option value="30">30 s</option></select></label>
     </div>
+    <button id="btnNext" class="big">Next: name the teams</button>
   </section>
-  <div id="teamForms"></div>
-  <button id="btnStart" class="big">Start the game</button>
+  <section id="step2" class="step" hidden>
+    <h2>Name your <span id="nTeams"></span> teams</h2>
+    <p>Player names are optional. They show on the turn banner so everyone knows who is up.</p>
+    <div id="teamForms"></div>
+    <div class="row">
+      <button id="btnBack" class="ghost">Back</button>
+      <button id="btnStart" class="big">Start the game</button>
+    </div>
+  </section>
 </main>
 
 <!-- BOARD -->
@@ -63,10 +75,9 @@
       <svg viewBox="0 0 44 44" id="ring"><circle cx="22" cy="22" r="19" class="track"/><circle cx="22" cy="22" r="19" id="ringBar"/></svg>
       <b id="timeLeft"></b>
       <button id="btnTimer" class="ghost">Start timer</button>
-      <button id="btnReveal" class="ghost">Reveal answer</button>
     </div>
     <div id="actions"></div>
-    <p class="keys">Keys: 1–4 pick · Space timer · R reveal · C correct · W wrong</p>
+    <p class="keys">Keys: 1–4 pick the answer · Enter reveal · Space timer</p>
   </div>
 </div>
 
