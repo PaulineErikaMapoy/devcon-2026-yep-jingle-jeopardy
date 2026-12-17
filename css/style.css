@@ -39,22 +39,25 @@ button.ghost:hover{box-shadow:inset 0 0 0 2px var(--y);color:var(--y)}
 button.big{font:800 20px var(--hd);min-height:60px;padding:0 40px}
 
 /* ---------- setup ---------- */
-#setup{padding:8px max(3vw,16px) 48px;max-width:1240px;margin:0 auto}
+#setup{padding:8px max(3vw,16px) 48px;max-width:1240px;margin:0 auto;min-height:calc(100dvh - 92px);display:grid;place-items:center}
+.step{display:flex;flex-direction:column;align-items:center;text-align:center;width:100%}
+.step p{margin-inline:auto}
+.opts{justify-content:center}
+.row{justify-content:center}
+#countBox{display:flex;flex-direction:column;align-items:center;gap:10px;margin:8px 0 24px;font:800 20px var(--hd);color:var(--y)}
+#optTeams{width:min(260px,70vw);min-height:0;height:auto;padding:10px 16px;text-align:center;font:800 clamp(64px,9vw,112px)/1 var(--hd);color:var(--w);background:var(--p2);border:4px solid var(--y);border-radius:28px;box-shadow:inset 0 -8px 0 rgba(0,0,0,.2);animation:pop .5s cubic-bezier(.2,1.4,.4,1) both;-moz-appearance:textfield}
+#optTeams::-webkit-inner-spin-button,#optTeams::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#optTeams:focus-visible{outline:none;box-shadow:0 0 0 6px color-mix(in srgb,var(--y) 40%,transparent),inset 0 -8px 0 rgba(0,0,0,.2)}
+.err{color:#ffb4b4;font-weight:700;margin:-12px 0 16px!important;animation:shake .45s}
 .step h2,#end h2{font:800 clamp(32px,4vw,52px)/1.05 var(--hd);margin:8px 0 12px}
 .step p{max-width:68ch;margin:0 0 20px;font-size:17px}
 .opts{display:flex;flex-wrap:wrap;gap:12px 24px;margin-bottom:24px}
 .opts label{display:flex;align-items:center;gap:10px;font-weight:600}
 select,input{font-size:16px;min-height:44px;border-radius:12px;border:2px solid rgba(255,255,255,.35);background:var(--p3);color:var(--w);padding:0 12px}
-#teamCount{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,24px);max-width:760px;margin:8px 0 28px}
-.count{height:auto;min-height:150px;border-radius:28px;background:var(--p2);color:var(--w);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:700 18px var(--bd);box-shadow:inset 0 -8px 0 rgba(0,0,0,.2);animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}
-.count:nth-child(2){animation-delay:.08s}.count:nth-child(3){animation-delay:.16s}
-.count b{font:800 clamp(56px,8vw,96px)/1 var(--hd);color:var(--y)}
-.count[aria-checked=true]{background:var(--y);color:var(--p3);transform:translateY(-4px) scale(1.04)}
-.count[aria-checked=true] b{color:var(--p3)}
 .step{animation:slide .45s cubic-bezier(.2,1.3,.4,1)}
 .row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
-#teamForms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;margin-bottom:28px}
-.tf{background:var(--p2);border-radius:20px;padding:18px;border-top:6px solid var(--c);animation:pop .5s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--i)*80ms)}
+#teamForms{width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:18px;margin-bottom:28px}
+.tf{flex:0 1 280px;text-align:left;background:var(--p2);border-radius:20px;padding:18px;border-top:6px solid var(--c);animation:pop .5s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--i)*80ms)}
 .tf input{width:100%;margin-top:8px}
 .tf label{font-weight:600}
 .tf .tn{font:800 18px var(--hd);color:var(--c);border-color:var(--c)}
@@ -159,7 +162,8 @@ select,input{font-size:16px;min-height:44px;border-radius:12px;border:2px solid 
 @keyframes wobble{0%{transform:scale(0) rotate(-20deg)}60%{transform:scale(1.15) rotate(6deg)}}
 
 /* ---------- end ---------- */
-#end{text-align:center;padding:24px 16px 60px;max-width:900px;margin:0 auto}
+#end{text-align:center;padding:24px 16px 60px;max-width:900px;margin:0 auto;min-height:calc(100dvh - 92px);display:flex;flex-direction:column;justify-content:center;align-items:stretch}
+#end .big{align-self:center}
 #podium{list-style:none;padding:0;margin:24px 0 32px;display:grid;gap:12px}
 #podium li{display:flex;align-items:center;gap:16px;background:var(--p2);border-radius:20px;padding:16px 22px;border-left:8px solid var(--c);font:800 clamp(18px,2.4vw,28px) var(--hd);animation:pop .6s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--i)*250ms + 300ms)}
 #podium li:first-child{background:var(--y);color:var(--p3);transform-origin:center;font-size:clamp(24px,3.4vw,40px)}
@@ -179,3 +183,13 @@ select,input{font-size:16px;min-height:44px;border-radius:12px;border:2px solid 
   #sky{display:none}
 }
 #card:focus{outline:none}
+/* 5–8 teams: compact two-column scoreboard */
+#game.many{grid-template-columns:minmax(0,1fr) minmax(260px,400px)}
+#game.many #scores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:center;gap:10px}
+#game.many .sc{padding:10px 12px;border-left-width:6px;border-radius:16px}
+#game.many .sc h3{font-size:14px}
+#game.many .sc .n{font-size:clamp(24px,2.2vw,32px)}
+#game.many .sc .adj button{min-height:32px;padding:0 8px;font-size:13px}
+#game.many .left{grid-column:1/-1}
+#scores{justify-content:center}
+@media(max-width:860px){#scores{justify-content:start}}

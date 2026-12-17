@@ -21,20 +21,20 @@
 
 <!-- SETUP -->
 <main id="setup" class="screen">
-  <section id="step1" class="step">
+  <form id="step1" class="step" novalidate>
     <h2>How many teams are playing?</h2>
     <p>There are no turns. Each round, the first group to get the floor (raised hand, buzzer, loudest cheer) picks a parol card. Every card hides a Paskong Pinoy or DEVCON question, or a surprise. Once a card is opened, it stays closed for the rest of the game.</p>
-    <div id="teamCount" role="radiogroup" aria-label="Number of teams">
-      <button class="count" data-n="2" role="radio"><b>2</b>teams</button>
-      <button class="count" data-n="3" role="radio"><b>3</b>teams</button>
-      <button class="count" data-n="4" role="radio"><b>4</b>teams</button>
-    </div>
+    <label id="countBox" for="optTeams">
+      <span>Number of teams</span>
+      <input id="optTeams" type="number" inputmode="numeric" min="2" max="8" step="1" value="4" required>
+    </label>
+    <p id="countErr" class="err" hidden>Enter a number from 2 to 8.</p>
     <div class="opts">
       <label>Tiles <select id="optTiles"><option>24</option><option selected>30</option><option>36</option></select></label>
       <label>Timer <select id="optTimer"><option value="15">15 s</option><option value="20" selected>20 s</option><option value="30">30 s</option></select></label>
     </div>
-    <button id="btnNext" class="big">Next: name the groups</button>
-  </section>
+    <button id="btnNext" class="big" type="submit">Next: name the groups</button>
+  </form>
   <section id="step2" class="step" hidden>
     <h2>Name your <span id="nTeams"></span> groups</h2>
     <div id="teamForms"></div>

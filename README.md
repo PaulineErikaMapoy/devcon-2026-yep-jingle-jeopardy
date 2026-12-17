@@ -8,7 +8,7 @@ No install, no build, no server. Open the link above, or open `index.html` in a 
 
 ## How to play
 
-1. **How many teams:** the main screen asks for 2, 3 or 4 groups (plus the number of cards and the timer length). Click **Next**.
+1. **How many teams:** type the number of groups (2 to 8) on the main screen, and set the number of cards and the timer length. Click **Next** or press Enter.
 2. **Name the groups:** type in each group's name and click **Start the game**.
 3. **Get the floor:** there are no turns. The first group to get the floor (raised hand, buzzer, whatever you like) wins the chance to pick. The facilitator taps that group in the **Who has the floor?** bar. Cards stay locked until a group has the floor.
 4. **Pick a card:** the group calls a number and the facilitator clicks it. A question opens (Paskong Pinoy or DEVCON).

@@ -1,7 +1,8 @@
 {
 const KEY = "parolPoints.v1";
-const COLORS = ["#E8CA04", "#FFFFFF", "#B9A8FF", "#FF8A8A"];
-const NAMES = ["Team Parol", "Team Belen", "Team Bibingka", "Team Puto Bumbong"];
+const COLORS = ["#E8CA04", "#FFFFFF", "#B9A8FF", "#FF8A8A", "#6EE7B7", "#7DD3FC", "#FDBA74", "#F9A8D4"];
+const NAMES = ["Team Parol", "Team Belen", "Team Bibingka", "Team Puto Bumbong", "Team Salabat", "Team Noche Buena", "Team Lechon", "Team Simbang Gabi"];
+const MIN = 2, MAX = 8;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -23,7 +24,8 @@ function renderSetup() {
   const d = S.setup;
   d.step = d.step === 2 ? 2 : 1;
   $("step1").hidden = d.step !== 1; $("step2").hidden = d.step !== 2;
-  document.querySelectorAll(".count").forEach(b => b.setAttribute("aria-checked", +b.dataset.n === d.teams));
+  d.names = NAMES.map((n, i) => d.names[i] ?? n);
+  if (document.activeElement !== $("optTeams")) $("optTeams").value = d.teams;
   $("optTiles").value = d.tiles; $("optTimer").value = d.timer;
   $("nTeams").textContent = d.teams;
   $("teamForms").innerHTML = Array.from({ length: d.teams }, (_, t) => `
@@ -79,6 +81,7 @@ function renderBoard() {
 }
 
 function renderScores(bumpIdx = -1) {
+  $("game").classList.toggle("many", S.teams.length > 4);
   const left = S.board.filter(b => !b.done).length;
   $("scores").innerHTML = S.teams.map((t, i) => `
     <div class="sc${i === S.floor ? " on" : ""}" style="--c:${t.color}">
@@ -346,8 +349,14 @@ document.addEventListener("input", e => {
   d.names[t] = el.value;
   save();
 });
-$("teamCount").onclick = e => { const b = e.target.closest(".count"); if (!b) return; S.setup.teams = +b.dataset.n; save(); renderSetup(); };
-$("btnNext").onclick = () => { S.setup.step = 2; save(); renderSetup(); scrollTo(0, 0); setTimeout(() => $("t0-name")?.focus(), 50); };
+function readCount() {
+  const v = parseInt($("optTeams").value, 10), ok = v >= MIN && v <= MAX;
+  $("countErr").hidden = ok || $("optTeams").value === "";
+  if (ok) { S.setup.teams = v; save(); }
+  return ok;
+}
+$("optTeams").oninput = readCount;
+$("step1").onsubmit = e => { e.preventDefault(); if (!readCount()) { $("countErr").hidden = false; $("optTeams").focus(); return; } S.setup.step = 2; save(); renderSetup(); scrollTo(0, 0); setTimeout(() => $("t0-name")?.focus(), 50); };
 $("btnBack").onclick = () => { S.setup.step = 1; save(); renderSetup(); };
 $("optTiles").onchange = e => { S.setup.tiles = +e.target.value; save(); };
 $("optTimer").onchange = e => { S.setup.timer = +e.target.value; save(); };
