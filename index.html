@@ -4,11 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DEVCON 2026 YEP Jingle Jeopardy</title>
-<meta name="claude:search" content="A DEVCON-branded Christmas quiz game for two teams. The board has four categories (Music, Movies, General Trivia, Christmas Trivia) with cards worth 5, 10, 30 and 50 points. The facilitator clicks a card to open its question, shows the answer, then picks Team A or Team B, and the scoreboard adds up the points. A team trivia board game show in purple and yellow.">
+<meta name="claude:search" content="A DEVCON-branded Christmas quiz game for two teams. A title screen with a glowing giant lantern leads to a board with five categories (Music, Movies, General Trivia, Christmas Trivia, Technologies) and cards worth 5, 10, 30 and 50 points. The facilitator opens a card, shows the answer, then picks Team A or Team B, and points fly to the scoreboard. A podium shows the winner. A Jeopardy-style team trivia game show in purple, yellow and orange.">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <div id="sky" aria-hidden="true"></div>
+<div id="lights" aria-hidden="true"></div>
+
+<!-- TITLE SCREEN -->
+<main id="intro" hidden>
+  <div class="pitch">
+    <img src="assets/img/devcon17-logotype-white.png" alt="DEVCON 17">
+    <h1 id="title" aria-label="Jingle Jeopardy"></h1>
+    <p>The DEVCON 2026 year-end party quiz. <span id="count"></span></p>
+    <div id="versus"></div>
+    <div class="row cta">
+      <button id="btnStart" class="big pulse">Start the game</button>
+      <button id="btnHow" class="big ghost">Mechanics</button>
+    </div>
+  </div>
+  <div id="hero" aria-hidden="true"></div>
+</main>
 
 <header id="top">
   <img src="assets/img/devcon17-logotype-white.png" alt="DEVCON 17" id="logo">
@@ -25,8 +41,9 @@
   <div id="board"></div>
 </main>
 
-<!-- END -->
+<!-- WINNER -->
 <main id="end" hidden>
+  <div id="rays" aria-hidden="true"></div>
   <h2 id="winTitle"></h2>
   <p id="winBy"></p>
   <ol id="podium"></ol>
@@ -38,22 +55,41 @@
 
 <!-- QUESTION -->
 <div id="modal" hidden>
-  <div id="card" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="qText">
-    <div class="meta">
-      <button id="btnBack" class="ghost">← Back to the board</button>
-      <span id="qCat" class="chip"></span>
-      <span id="qPts" class="pts"></span>
+  <div id="frame">
+    <svg class="bulbs" aria-hidden="true"><rect width="100%" height="100%" rx="26" pathLength="120"/><rect width="100%" height="100%" rx="26" pathLength="120"/></svg>
+    <div id="card" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="qText">
+      <div class="meta">
+        <button id="btnBack" class="ghost">← Back to the board</button>
+        <span id="qCat" class="chip"></span>
+        <span id="qPts" class="pts"></span>
+      </div>
+      <h2 id="qText"></h2>
+      <div id="answer" aria-live="polite"></div>
+      <div id="actions"></div>
     </div>
-    <h2 id="qText"></h2>
-    <div id="answer" aria-live="polite"></div>
-    <div id="actions"></div>
   </div>
 </div>
+
+<!-- MECHANICS -->
+<dialog id="how" aria-labelledby="howTitle">
+  <form method="dialog">
+    <button class="ghost">← Back</button>
+    <h2 id="howTitle">How to play</h2>
+    <ol>
+      <li><b>Pick a card.</b> A team chooses a category and points. 5 is the easiest and 50 is the hardest.</li>
+      <li><b>Answer the question.</b> The team that picked the card answers first.</li>
+      <li class="steal"><b>Steal!</b> If that team can't answer, anyone can steal it. For example, if Team A can't answer, anyone from Team A or Team B can jump in and win the points.</li>
+      <li><b>Get the points.</b> The host shows the answer and gives the points to the team that got it right. If no one did, no one gets points.</li>
+      <li><b>Win the game.</b> Used cards turn grey. When all the cards are used, the team with the most points wins.</li>
+    </ol>
+    <button class="big" value="start">Start the game</button>
+  </form>
+</dialog>
 
 <!-- TEAM NAMES AND MEMBERS -->
 <dialog id="teams" aria-labelledby="teamsTitle">
   <form method="dialog">
-    <button class="ghost">← Back to the board</button>
+    <button id="teamsBack" class="ghost">← Back</button>
     <h2 id="teamsTitle">Who's on each team?</h2>
     <div id="teamForms"></div>
     <button class="big">Save teams</button>
